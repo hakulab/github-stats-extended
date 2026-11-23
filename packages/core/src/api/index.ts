@@ -45,6 +45,8 @@ interface StatsApiQuery extends ColorParams {
   rank_icon?: string;
   show?: string;
   contribs_include_own_repos?: string;
+  repo_owners?: string;
+  "repo-owners"?: string;
 }
 
 /** Characters a username, repository or owner may contain. */
@@ -81,6 +83,8 @@ const RANK_ICONS = ["default", "github", "percentile"] as const;
  * @param query.rank_icon Rank icon.
  * @param query.show Comma-separated additional stats to show.
  * @param query.contribs_include_own_repos Whether contributions include own repos.
+ * @param query.repo_owners Comma-separated repository owners to aggregate.
+ * @param query.repo-owners Alias for `repo_owners`.
  * @param pat Optional PAT override.
  * @returns The rendered card, or a rendered error.
  */
@@ -110,10 +114,13 @@ export default async (
     rank_icon,
     show,
     contribs_include_own_repos,
+    repo_owners,
+    "repo-owners": repoOwnersAlias,
     ...remainingParams
   }: StatsApiQuery,
   pat: string | null = null,
 ): Promise<ApiResult> => {
+  const rawRepoOwners = repo_owners ?? repoOwnersAlias;
   const colorParams = pickColorParams(remainingParams);
 
   const invalidColorInput = findInvalidColorParam(colorParams);
@@ -141,7 +148,8 @@ export default async (
   if (
     (username && !SAFE_PATTERN.test(username)) ||
     (repo && !SAFE_PATTERN.test(repo)) ||
-    (owner && !SAFE_PATTERN.test(owner))
+    (owner && !SAFE_PATTERN.test(owner)) ||
+    (rawRepoOwners && !SAFE_PATTERN.test(rawRepoOwners))
   ) {
     return {
       status: "error - permanent",
@@ -201,6 +209,7 @@ export default async (
       showStats.includes("all_time_contribs"),
       parseBoolean(contribs_include_own_repos),
       pat,
+      rawRepoOwners === undefined ? undefined : parseArray(rawRepoOwners),
     );
 
     return {

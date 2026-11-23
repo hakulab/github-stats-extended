@@ -39,9 +39,11 @@ interface TopLangsApiQuery extends ColorParams {
   hide_progress?: string;
   hide_values?: string;
   stats_format?: string;
+  repo_owners?: string;
+  "repo-owners"?: string;
 }
 
-/** Characters a username may contain. */
+/** Characters a username or owner may contain. */
 const SAFE_PATTERN = /^[-\w/.,]+$/;
 
 /** Accepted `layout` values. */
@@ -78,6 +80,8 @@ const STATS_FORMATS = ["bytes", "percentages"] as const;
  * @param query.hide_progress Whether to hide the progress bars.
  * @param query.hide_values Whether to hide the language values.
  * @param query.stats_format Whether to show bytes or percentages.
+ * @param query.repo_owners Comma-separated repository owners to aggregate.
+ * @param query.repo-owners Alias for `repo_owners`.
  * @param pat Optional PAT override.
  * @returns The rendered card, or a rendered error.
  */
@@ -101,10 +105,13 @@ export default async (
     hide_progress,
     hide_values,
     stats_format,
+    repo_owners,
+    "repo-owners": repoOwnersAlias,
     ...remainingParams
   }: TopLangsApiQuery,
   pat: string | null = null,
 ): Promise<ApiResult> => {
+  const rawRepoOwners = repo_owners ?? repoOwnersAlias;
   const colorParams = pickColorParams(remainingParams);
 
   const invalidColorInput = findInvalidColorParam(colorParams);
@@ -130,12 +137,15 @@ export default async (
     };
   }
 
-  if (username && !SAFE_PATTERN.test(username)) {
+  if (
+    (username && !SAFE_PATTERN.test(username)) ||
+    (rawRepoOwners && !SAFE_PATTERN.test(rawRepoOwners))
+  ) {
     return {
       status: "error - permanent",
       content: renderError({
         message: "Something went wrong",
-        secondaryMessage: "Username contains unsafe characters",
+        secondaryMessage: "Username or owner contains unsafe characters",
         renderOptions: colorParams,
       }),
     };
@@ -178,6 +188,7 @@ export default async (
       count_weight === undefined ? undefined : Number(count_weight),
       parseArray(role),
       pat,
+      rawRepoOwners === undefined ? undefined : parseArray(rawRepoOwners),
     );
 
     return {
