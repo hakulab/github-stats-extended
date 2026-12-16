@@ -7,10 +7,10 @@
 
   nixConfig = {
     extra-substituters = [
-      "https://hakula.cachix.org"
+      "https://cache.hakula.xyz"
     ];
     extra-trusted-public-keys = [
-      "hakula.cachix.org-1:7zwB3fhMfReHdOjh6DmnaLXgqbPDBcojvN9F+osZw0k="
+      "cache.hakula.xyz-1:QIKkBVb7KTMrX5owSjNM4cPF5qn7BmOqopdKbSfMHe0="
     ];
   };
 
@@ -21,7 +21,7 @@
     nixpkgs.url = "github:NixOS/nixpkgs/nixos-26.11";
 
     devkit = {
-      url = "github:hakulab/devkit/v3";
+      url = "github:hakulab/devkit/v8";
       inputs.nixpkgs.follows = "nixpkgs";
     };
   };
@@ -49,8 +49,11 @@
           hooks = {
             cspell.enable = false;
             dprint.enable = false;
+            editorconfig-checker.enable = false;
+            end-of-file-fixer.enable = false;
             markdownlint-cli2.enable = false;
             taplo.enable = true;
+            trim-trailing-whitespace.enable = false;
           };
         };
       in
