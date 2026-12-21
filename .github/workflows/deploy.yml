@@ -25,7 +25,7 @@ jobs:
           persist-credentials: false
 
       - name: Set up Nix
-        uses: hakulab/devkit/.github/actions/setup-nix@v8
+        uses: hakulab/devkit/.github/actions/setup-nix@v11
 
       - name: Install dependencies
         run: nix develop --print-build-logs -c pnpm install --frozen-lockfile
@@ -34,7 +34,7 @@ jobs:
         run: nix develop -c pnpm run build:packages
 
       - name: Deploy
-        uses: hakulab/devkit/.github/actions/workers@v8
+        uses: hakulab/devkit/.github/actions/workers@v11
         with:
           directory: apps/backend
         env:
