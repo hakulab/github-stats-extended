@@ -3,13 +3,18 @@ packages:
   - packages/*
 
 catalog:
-  "@vitest/coverage-v8": 5.0.0
-  axios: ^1.21.0
+  "@vitest/coverage-v8": 5.0.5
+  axios: ^1.22.0
   jsdom: 30.1.3
   nock: 15.0.5
-  vitest: 5.0.0
+  vitest: 5.0.5
 
 overrides:
+  # Wrangler releases with patched ws also pull in @types/node 18 through cloudflare.
+  "miniflare@5.20261113.0-beta>ws": 8.23.1
+  # SVGO 4 still requests the selector stack that predates the domutils and css-what fixes.
+  "svgo@4>css-select": 7.0.0
+  "svgo@4>css-what": 8.1.0
   # @tailwindcss/node pins lightningcss exactly while vite floats on ^1.32.0, so a cold re-resolve installs both.
   # Updates against the existing lockfile keep 1.32.0 either way, so this only guards re-resolution.
   # Enforced by scripts/assert-deduped.ts; drop it there too once @tailwindcss/node pins a version vite also resolves to.
