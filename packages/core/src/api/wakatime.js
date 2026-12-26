@@ -24,6 +24,7 @@ export default async ({
   langs_count,
   hide,
   api_domain,
+  range = "",
   border_radius,
   display_format,
   disable_animations,
@@ -66,7 +67,7 @@ export default async ({
   }
 
   try {
-    const stats = await fetchWakatimeStats({ username, api_domain });
+    const stats = await fetchWakatimeStats({ username, api_domain, range });
 
     return {
       status: "success",
