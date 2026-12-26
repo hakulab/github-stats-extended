@@ -1,5 +1,6 @@
 import { screen } from "@testing-library/dom";
 import { cssToObject } from "@uppercod/css-to-object";
+import nock from "nock";
 import { describe, expect, it } from "vitest";
 
 import pinApi from "../src/api/pin.js";
@@ -425,6 +426,42 @@ describe("Test renderRepoCard", () => {
 });
 
 describe("test pin API", () => {
+  describe.each(["false", "true"])(
+    "browser_rendering=%s",
+    (browser_rendering) => {
+      it.each([
+        ["", "150"],
+        ["0", "120"],
+      ])(
+        "renders description_lines_count=%j at height %s",
+        async (description_lines_count, height) => {
+          const repository = {
+            ...data_repo.repository,
+            description:
+              "A long description that wraps across multiple lines. ".repeat(3),
+          };
+          nock("https://api.github.com")
+            .post("/graphql")
+            .reply(200, { data: { user: { repository }, organization: null } });
+
+          const result = await pinApi({
+            username: "user",
+            repo: "repo",
+            browser_rendering,
+            description_lines_count,
+          });
+
+          expect(result.status).toBe("success");
+          document.body.innerHTML = result.content;
+          expect(document.querySelector("svg")).toHaveAttribute(
+            "height",
+            height,
+          );
+        },
+      );
+    },
+  );
+
   it("should return a permanent error for an invalid color parameter", async () => {
     const result = await pinApi({
       username: "user",

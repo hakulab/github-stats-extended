@@ -208,6 +208,10 @@ const renderRepoCard = (
   const langColor = (primaryLanguage && primaryLanguage.color) || "#333";
   const desc = parseEmojis(description || "No description provided");
   const descriptionBoxWidth = card_width - 2 * X_OFFSET;
+  const requestedLines =
+    description_lines_count === undefined
+      ? undefined
+      : clampValue(description_lines_count, 1, DESCRIPTION_MAX_LINES);
 
   let descriptionLinesCount: number;
   let descriptionSvg: string;
@@ -216,14 +220,14 @@ const renderRepoCard = (
     // we only estimate the line count server-side so the SVG can reserve enough
     // height. The estimate uses measureText for font-aware widths instead of a
     // fixed character count.
-    descriptionLinesCount = description_lines_count
-      ? clampValue(description_lines_count, 1, DESCRIPTION_MAX_LINES)
-      : countWrappedLines(
-          desc,
-          DESCRIPTION_FONT_SIZE,
-          descriptionBoxWidth,
-          DESCRIPTION_MAX_LINES,
-        );
+    descriptionLinesCount =
+      requestedLines ??
+      countWrappedLines(
+        desc,
+        DESCRIPTION_FONT_SIZE,
+        descriptionBoxWidth,
+        DESCRIPTION_MAX_LINES,
+      );
     descriptionSvg = wrappedTextNode({
       text: desc,
       x: X_OFFSET,
@@ -235,18 +239,13 @@ const renderRepoCard = (
       testId: "description-text",
     });
   } else {
-    const descriptionMaxLines = description_lines_count
-      ? clampValue(description_lines_count, 1, DESCRIPTION_MAX_LINES)
-      : DESCRIPTION_MAX_LINES;
     const multiLineDescription = wrapTextMultiline(
       desc,
       descriptionBoxWidth,
       DESCRIPTION_FONT_SIZE,
-      descriptionMaxLines,
+      requestedLines ?? DESCRIPTION_MAX_LINES,
     );
-    descriptionLinesCount = description_lines_count
-      ? clampValue(description_lines_count, 1, DESCRIPTION_MAX_LINES)
-      : multiLineDescription.length;
+    descriptionLinesCount = requestedLines ?? multiLineDescription.length;
     descriptionSvg = multiLineDescription
       .map(
         (line) =>

@@ -44,7 +44,7 @@ const SAFE_PATTERN = /^[-\w/.,]+$/;
  * Render the repo card for a set of query params.
  *
  * @param query Raw query params.
- * @param query.username GitHub username (repository owner).
+ * @param query.username GitHub user for contribution stats and default repository owner.
  * @param query.repo Repository name, optionally as `owner/repo`.
  * @param query.hide_border Whether to hide the card border.
  * @param query.card_width Card width.
@@ -155,7 +155,9 @@ export default async (
         line_height,
         username,
         locale: locale?.toLowerCase(),
-        description_lines_count: parseInteger(description_lines_count),
+        description_lines_count: parseInteger(
+          description_lines_count || undefined,
+        ),
         disable_animations: parseBoolean(disable_animations),
       }),
     };
