@@ -33,6 +33,7 @@ interface WakatimeApiQuery extends ColorParams {
   langs_count?: string;
   hide?: string;
   api_domain?: string;
+  range?: string;
   border_radius?: string;
   display_format?: string;
   disable_animations?: string;
@@ -63,6 +64,7 @@ const DISPLAY_FORMATS = ["time", "percent"] as const;
  * @param query.langs_count Number of languages to show.
  * @param query.hide Comma-separated languages to hide.
  * @param query.api_domain WakaTime API domain.
+ * @param query.range WakaTime stats range.
  * @param query.border_radius Card border radius.
  * @param query.display_format Whether to show times or percentages.
  * @param query.disable_animations Whether to disable all animations.
@@ -81,6 +83,7 @@ export default async ({
   langs_count,
   hide,
   api_domain,
+  range,
   border_radius,
   display_format,
   disable_animations,
@@ -127,7 +130,7 @@ export default async ({
   }
 
   try {
-    const stats = await fetchWakatimeStats({ username, api_domain });
+    const stats = await fetchWakatimeStats({ username, api_domain, range });
 
     return {
       status: "success",

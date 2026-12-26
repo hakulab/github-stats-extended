@@ -70,7 +70,9 @@ describe("Test /api/wakatime contract", () => {
   it("should match the public many-params response snapshot", async () => {
     nock.cleanAll(); // to verify api_domain param is working
     nock("https://wakatime.local")
-      .get("/api/v1/users/anuraghazra/stats?is_including_today=true")
+      .get(
+        "/api/v1/users/anuraghazra/stats/last_7_days?is_including_today=true",
+      )
       .reply(200, wakaTimeData);
 
     const { default: router } = await import("../../router.js");
@@ -90,6 +92,7 @@ describe("Test /api/wakatime contract", () => {
       langs_count: "3",
       hide: "other",
       api_domain: "wakatime.local",
+      range: "last_7_days",
       border_radius: "12",
       border_color: "fedcba",
       display_format: "percent",

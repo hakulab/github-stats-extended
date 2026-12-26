@@ -28,6 +28,7 @@ import { CardType } from "./CardType";
  * | description_lines_count |       |           |  ✓  |      |          |
  * | show_owner              |       |           |  ✓  |  ✓   |          |
  * | id (gist)               |       |           |     |  ✓   |          |
+ * | range                   |       |           |     |      |    ✓     |
  * | display_format          |       |           |     |      |    ✓     |
  * | card_width              |       |           |     |      |    ✓     |
  * | theme                   |   ✓   |     ✓     |  ✓  |  ✓   |    ✓     |
@@ -240,6 +241,9 @@ class WakatimeCardUrl extends CardUrlBase<WakatimeCardUrl> {
   }
   langsCount(v: number) {
     return this.with("langs_count", v);
+  }
+  range(v: string) {
+    return this.with("range", v);
   }
   displayFormat(v: string) {
     return this.with("display_format", v);
